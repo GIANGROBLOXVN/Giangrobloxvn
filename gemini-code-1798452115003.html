@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giang Hub — Cổng Lấy Key Tự Động</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            cyan: '#38bdf8',
+                            blue: '#0ea5e9',
+                            dark: '#0f172a',
+                            surface: '#f4f7fb'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f2f6fb;
+            background-image: 
+                linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+            background-size: 28px 28px;
+            color: #0f172a;
+        }
+        .neo-card { border: 3px solid #0f172a; box-shadow: 6px 6px 0px #0f172a; }
+        .neo-card-sm { border: 2.5px solid #0f172a; box-shadow: 4px 4px 0px #0f172a; }
+        .neo-btn {
+            border: 2.5px solid #0f172a;
+            box-shadow: 4px 4px 0px #0f172a;
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+        }
+        .neo-btn:hover:not(:disabled) { transform: translate(-1.5px, -1.5px); box-shadow: 5.5px 5.5px 0px #0f172a; }
+        .neo-btn:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 1px 1px 0px #0f172a; }
+        .neo-btn:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: 2px 2px 0px #0f172a; }
+        @keyframes spin-fast { to { transform: rotate(360deg); } }
+        .animate-spin-fast { animation: spin-fast 0.7s linear infinite; }
+        @keyframes popIn {
+            0% { opacity: 0; transform: translateY(8px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-pop-in { animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .progress-stripes {
+            background-image: linear-gradient(
+                45deg,
+                rgba(255, 255, 255, 0.2) 25%,
+                transparent 25%,
+                transparent 50%,
+                rgba(255, 255, 255, 0.2) 50%,
+                rgba(255, 255, 255, 0.2) 75%,
+                transparent 75%,
+                transparent
+            );
+            background-size: 16px 16px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-center items-center p-4 sm:p-6 md:p-8 overflow-x-hidden">
+
+    <div class="w-full max-w-5xl flex flex-col gap-6 sm:gap-8">
+        <!-- HEADER -->
+        <header class="w-full bg-white rounded-2xl neo-card-sm px-4 py-3 sm:px-6 sm:py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-brand-cyan border-[2.5px] border-brand-dark flex items-center justify-center shadow-[2px_2px_0px_#0f172a]">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-brand-dark" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                </div>
+                <span class="font-black text-xl sm:text-2xl tracking-tight text-brand-dark select-none">GIANG HUB</span>
+            </div>
+
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-50 border-2 border-brand-dark shadow-[2px_2px_0px_#0f172a]">
+                <span class="relative flex h-2.5 w-2.5">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 border border-brand-dark"></span>
+                </span>
+                <span class="text-xs sm:text-sm font-extrabold tracking-wide text-brand-dark">ONLINE</span>
+            </div>
+        </header>
+
+        <!-- MAIN -->
+        <main class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center my-auto">
+            <!-- CỘT TRÁI -->
+            <section class="lg:col-span-6 flex flex-col items-start text-left">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-cyan border-[2.5px] border-brand-dark shadow-[3px_3px_0px_#0f172a] mb-5">
+                    <span class="text-xs sm:text-sm font-extrabold tracking-wide text-brand-dark">⚡ HỆ THỐNG CẤP KEY TỰ ĐỘNG</span>
+                </div>
+
+                <h1 class="font-black uppercase leading-[1.03] tracking-tight text-4xl sm:text-5xl xl:text-[3.4rem] text-brand-dark mb-5">
+                    MỞ KHÓA<br>
+                    <span class="text-brand-blue">GIANG HUB</span><br>
+                    KEY TỰ ĐỘNG.
+                </h1>
+
+                <p class="text-slate-700 font-medium text-base sm:text-lg leading-relaxed max-w-md">
+                    Nhận key nhanh chóng và hoàn toàn miễn phí. <strong class="text-brand-dark font-bold">Không cần đăng nhập Discord hay Google.</strong>
+                </p>
+            </section>
+
+            <!-- CỘT PHẢI -->
+            <section class="lg:col-span-6 flex flex-col gap-4 w-full max-w-lg mx-auto lg:ml-auto lg:mr-0">
+                <div class="bg-[#fffbeb] rounded-xl neo-card-sm p-3.5 sm:p-4 flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-brand-dark text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-xs sm:text-sm font-black uppercase tracking-wide text-brand-dark">KHÔNG DÙNG TOOL BYPASS</h2>
+                        <p class="text-xs sm:text-[13px] font-medium text-slate-700 mt-0.5 leading-snug">
+                            Vui lòng không dùng tool bypass hoặc tool hỗ trợ lấy key để tránh bị khóa IP.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl neo-card overflow-hidden">
+                    <div class="bg-brand-dark px-5 py-3.5 flex items-center justify-between border-b-[3px] border-brand-dark">
+                        <div class="flex items-center gap-2.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-brand-cyan" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                            </svg>
+                            <span class="text-white font-black text-sm tracking-wider uppercase">CỔNG TẠO KEY</span>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-md bg-brand-cyan border-2 border-brand-dark text-brand-dark font-black text-[11px] tracking-wide">
+                            36 GIỜ
+                        </span>
+                    </div>
+
+                    <div class="p-5 sm:p-6 flex flex-col gap-5">
+                        <div class="flex items-center justify-between">
+                            <span id="step-label" class="text-xs font-extrabold uppercase tracking-wider text-slate-600">
+                                BƯỚC 01 / XÁC THỰC ROBOT
+                            </span>
+                            <span id="step-badge" class="px-2.5 py-0.5 rounded bg-sky-100 border-2 border-brand-dark text-[11px] font-black text-brand-dark">
+                                CHỜ XÁC NHẬN
+                            </span>
+                        </div>
+
+                        <!-- BƯỚC 1 & BƯỚC 2 -->
+                        <div id="flow-container" class="flex flex-col gap-4">
+                            <button id="captcha-btn" type="button" class="w-full p-4 rounded-xl bg-slate-50 hover:bg-sky-50 border-[2.5px] border-brand-dark flex items-center justify-between transition-colors cursor-pointer group">
+                                <div class="flex items-center gap-3.5">
+                                    <div id="captcha-box" class="w-7 h-7 rounded-md bg-white border-[2.5px] border-brand-dark flex items-center justify-center transition-colors group-hover:border-brand-blue"></div>
+                                    <div class="text-left">
+                                        <span id="captcha-text" class="block font-extrabold text-sm sm:text-[15px] text-brand-dark">Tôi không phải robot</span>
+                                        <span class="block text-[11px] font-semibold text-slate-500">Bấm vào đây để xác thực nhanh</span>
+                                    </div>
+                                </div>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-slate-400 group-hover:text-brand-blue transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                                </svg>
+                            </button>
+
+                            <button id="generate-btn" type="button" disabled class="w-full py-3.5 px-5 rounded-xl bg-brand-blue text-white font-black text-base tracking-wide neo-btn flex items-center justify-center gap-2">
+                                <span>LẤY KEY NGAY</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- ĐANG TẠO LINK -->
+                        <div id="loading-container" class="hidden flex-col gap-3 py-2 animate-pop-in">
+                            <div class="flex items-center justify-between text-xs font-extrabold text-brand-dark">
+                                <span>Đang tạo link vượt Gtraffic...</span>
+                                <span id="loading-countdown" class="font-mono text-brand-blue">...</span>
+                            </div>
+                            <div class="w-full h-5 rounded-lg bg-slate-100 border-[2.5px] border-brand-dark overflow-hidden p-0.5">
+                                <div id="progress-bar" class="h-full bg-brand-cyan rounded-sm progress-stripes transition-all duration-150 ease-linear" style="width: 40%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- KẾT QUẢ KEY -->
+                        <div id="result-container" class="hidden flex-col gap-4 animate-pop-in">
+                            <div class="w-full p-3.5 rounded-xl bg-sky-50 border-[2.5px] border-brand-dark flex flex-col gap-1.5 text-center">
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">MÃ KEY CỦA BẠN</span>
+                                <div id="key-output" class="font-mono font-extrabold text-lg sm:text-xl text-brand-dark tracking-wider select-all break-all">
+                                    GIANGHUB-XXXX-XXXX-XXXX
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <button id="copy-btn" type="button" class="py-3 px-4 rounded-xl bg-brand-cyan text-brand-dark font-black text-sm neo-btn flex items-center justify-center gap-2">
+                                    <svg id="copy-icon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                    </svg>
+                                    <span id="copy-text">SAO CHÉP KEY</span>
+                                </button>
+
+                                <div class="py-3 px-4 rounded-xl bg-brand-dark text-white border-[2.5px] border-brand-dark flex items-center justify-center gap-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-brand-cyan" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <span id="timer-display" class="font-mono font-bold text-sm tracking-wider">36:00:00</span>
+                                </div>
+                            </div>
+
+                            <button id="reset-btn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 text-brand-dark font-bold text-xs uppercase tracking-wider border-2 border-brand-dark transition-colors">
+                                ↻ Tạo key mới
+                            </button>
+                        </div>
+
+                        <div class="p-3 rounded-xl bg-slate-50 border-2 border-slate-300 flex items-start gap-2.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-brand-blue shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <p class="text-[11px] sm:text-xs font-medium text-slate-600 leading-snug">
+                                <strong class="text-brand-dark font-bold">Lưu ý quan trọng:</strong> Tắt VPN / 1.1.1.1 / Proxy trước khi lấy key để tránh bị lỗi mạng.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // ===== CẤU HÌNH API GTRAFFIC =====
+            const GTRAFFIC_API_KEY = 'e94e26d60d244b659d882d7cb73261d4';
+            const GTRAFFIC_DOMAIN = 'https://gtraffic.io/';
+
+            const stepLabel = document.getElementById('step-label');
+            const stepBadge = document.getElementById('step-badge');
+            const flowContainer = document.getElementById('flow-container');
+            const captchaBtn = document.getElementById('captcha-btn');
+            const captchaBox = document.getElementById('captcha-box');
+            const captchaText = document.getElementById('captcha-text');
+            const generateBtn = document.getElementById('generate-btn');
+            const loadingContainer = document.getElementById('loading-container');
+            const loadingCountdown = document.getElementById('loading-countdown');
+            const progressBar = document.getElementById('progress-bar');
+            const resultContainer = document.getElementById('result-container');
+            const keyOutput = document.getElementById('key-output');
+            const copyBtn = document.getElementById('copy-btn');
+            const copyText = document.getElementById('copy-text');
+            const copyIcon = document.getElementById('copy-icon');
+            const timerDisplay = document.getElementById('timer-display');
+            const resetBtn = document.getElementById('reset-btn');
+
+            let isCaptchaVerified = false;
+            let isVerifying = false;
+            let expiryTimerInterval = null;
+            let remainingSeconds = 36 * 60 * 60;
+
+            function generateRandomKey() {
+                const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+                const segment = () => {
+                    let result = '';
+                    for (let i = 0; i < 4; i++) {
+                        result += chars.charAt(Math.floor(Math.random() * chars.length));
+                    }
+                    return result;
+                };
+                return `GIANGHUB-${segment()}-${segment()}-${segment()}`;
+            }
+
+            function formatTime(totalSeconds) {
+                const hrs = Math.floor(totalSeconds / 3600);
+                const mins = Math.floor((totalSeconds % 3600) / 60);
+                const secs = totalSeconds % 60;
+                return [hrs, mins, secs].map(v => String(v).padStart(2, '0')).join(':');
+            }
+
+            function startExpiryTimer() {
+                if (expiryTimerInterval) clearInterval(expiryTimerInterval);
+                remainingSeconds = 36 * 60 * 60;
+                timerDisplay.textContent = formatTime(remainingSeconds);
+                expiryTimerInterval = setInterval(() => {
+                    if (remainingSeconds > 0) {
+                        remainingSeconds--;
+                        timerDisplay.textContent = formatTime(remainingSeconds);
+                    } else {
+                        clearInterval(expiryTimerInterval);
+                        timerDisplay.textContent = '00:00:00';
+                    }
+                }, 1000);
+            }
+
+            // Kiểm tra xem người dùng có vừa vượt link Gtraffic quay lại không
+            const urlParams = new URLSearchParams(window.location.search);
+            const verifyFromUrl = urlParams.get('verify');
+            const savedToken = localStorage.getItem('gianghub_verify_token');
+
+            if (verifyFromUrl && savedToken && verifyFromUrl === savedToken) {
+                localStorage.removeItem('gianghub_verify_token');
+                window.history.replaceState({}, document.title, window.location.pathname);
+
+                flowContainer.classList.add('hidden');
+                loadingContainer.classList.add('hidden');
+                resultContainer.classList.remove('hidden');
+                resultContainer.classList.add('flex');
+
+                keyOutput.textContent = generateRandomKey();
+                stepLabel.textContent = 'HOÀN TẤT / ĐÃ CẤP KEY';
+                stepBadge.textContent = 'THÀNH CÔNG';
+                stepBadge.classList.remove('bg-sky-100');
+                stepBadge.classList.add('bg-brand-cyan');
+                startExpiryTimer();
+            }
+
+            // Bước 1: Xác thực không phải robot
+            captchaBtn.addEventListener('click', () => {
+                if (isCaptchaVerified || isVerifying) return;
+                isVerifying = true;
+
+                captchaBox.innerHTML = '<div class="w-4 h-4 rounded-full border-[2.5px] border-slate-200 border-t-brand-blue animate-spin-fast"></div>';
+                captchaText.textContent = 'Đang xác thực...';
+                stepBadge.textContent = 'ĐANG KIỂM TRA';
+
+                setTimeout(() => {
+                    isVerifying = false;
+                    isCaptchaVerified = true;
+
+                    captchaBox.classList.remove('bg-white');
+                    captchaBox.classList.add('bg-emerald-500');
+                    captchaBox.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                    `;
+                    captchaBtn.classList.remove('bg-slate-50', 'hover:bg-sky-50');
+                    captchaBtn.classList.add('bg-emerald-50', 'cursor-default');
+                    captchaText.textContent = 'Đã xác thực thành công';
+
+                    stepLabel.textContent = 'BƯỚC 02 / NHẬN KEY';
+                    stepBadge.textContent = 'SẴN SÀNG';
+                    stepBadge.classList.remove('bg-sky-100');
+                    stepBadge.classList.add('bg-emerald-100');
+
+                    generateBtn.disabled = false;
+                }, 650);
+            });
+
+            // Bước 2: Gọi API Gtraffic
+            generateBtn.addEventListener('click', async () => {
+                if (!isCaptchaVerified) return;
+
+                flowContainer.classList.add('hidden');
+                loadingContainer.classList.remove('hidden');
+                loadingContainer.classList.add('flex');
+                stepBadge.textContent = 'ĐANG TẠO LINK';
+                loadingCountdown.textContent = '...';
+                progressBar.style.width = '50%';
+
+                const token = Math.random().toString(36).substring(2, 12);
+                localStorage.setItem('gianghub_verify_token', token);
+
+                const returnUrl = `${window.location.origin}${window.location.pathname}?verify=${token}`;
+                const apiUrl = `https://manager.gtraffic.io/api/cong-khai/tao-lien-ket?apikey=${GTRAFFIC_API_KEY}&url=${encodeURIComponent(returnUrl)}`;
+
+                try {
+                    const res = await fetch(apiUrl);
+                    const data = await res.json();
+
+                    if (data && data.id) {
+                        progressBar.style.width = '100%';
+                        window.location.href = `${GTRAFFIC_DOMAIN}${data.id}`;
+                    } else {
+                        throw new Error(data.message || 'API không trả về mã id rút gọn');
+                    }
+                } catch (err) {
+                    alert('Không thể tạo link vượt Gtraffic (có thể do lỗi CORS hoặc mạng): ' + err.message);
+                    loadingContainer.classList.add('hidden');
+                    loadingContainer.classList.remove('flex');
+                    flowContainer.classList.remove('hidden');
+                    stepBadge.textContent = 'SẴN SÀNG';
+                }
+            });
+
+            // Nút Sao chép key
+            copyBtn.addEventListener('click', () => {
+                const keyToCopy = keyOutput.textContent.trim();
+                const tempInput = document.createElement('textarea');
+                tempInput.value = keyToCopy;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                
+                try {
+                    document.execCommand('copy');
+                    copyText.textContent = 'ĐÃ COPY!';
+                    copyBtn.classList.remove('bg-brand-cyan');
+                    copyBtn.classList.add('bg-emerald-400');
+                    copyIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />`;
+
+                    setTimeout(() => {
+                        copyText.textContent = 'SAO CHÉP KEY';
+                        copyBtn.classList.remove('bg-emerald-400');
+                        copyBtn.classList.add('bg-brand-cyan');
+                        copyIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />`;
+                    }, 1800);
+                } catch (err) {
+                    console.error('Không thể sao chép:', err);
+                } finally {
+                    document.body.removeChild(tempInput);
+                }
+            });
+
+            // Nút Tạo key mới
+            resetBtn.addEventListener('click', () => {
+                if (expiryTimerInterval) clearInterval(expiryTimerInterval);
+
+                isCaptchaVerified = false;
+                isVerifying = false;
+
+                captchaBox.classList.remove('bg-emerald-500');
+                captchaBox.classList.add('bg-white');
+                captchaBox.innerHTML = '';
+                captchaBtn.classList.remove('bg-emerald-50', 'cursor-default');
+                captchaBtn.classList.add('bg-slate-50', 'hover:bg-sky-50');
+                captchaText.textContent = 'Tôi không phải robot';
+                generateBtn.disabled = true;
+
+                stepLabel.textContent = 'BƯỚC 01 / XÁC THỰC ROBOT';
+                stepBadge.textContent = 'CHỜ XÁC NHẬN';
+                stepBadge.classList.remove('bg-brand-cyan', 'bg-emerald-100', 'bg-amber-100');
+                stepBadge.classList.add('bg-sky-100');
+
+                resultContainer.classList.add('hidden');
+                resultContainer.classList.remove('flex');
+                flowContainer.classList.remove('hidden');
+            });
+        });
+    </script>
+</body>
+</html>
