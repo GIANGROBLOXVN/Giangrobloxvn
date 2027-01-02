@@ -22,15 +22,15 @@ local tbl = {
 		local CoreGui = game:GetService("CoreGui")
 
 		local tbl = {
-			Background = Color3.new(0.10588235408067703, 0.11764705926179886, 0.14117647707462311),
-			Sidebar = Color3.new(0.12941177189350128, 0.14509804546833038, 0.17254902422428131),
-			Surface = Color3.new(0.14901961386203766, 0.16862745583057404, 0.20000000298023224),
-			Element = Color3.new(0.18823529779911041, 0.21176470816135406, 0.25098040699958801),
-			ElementHover = Color3.new(0.23529411852359772, 0.26274511218070984, 0.30980393290519714),
-			Stroke = Color3.new(0.34509804844856262, 0.38431373238563538, 0.44705882668495178),
+			Background = Color3.fromRGB(8, 10, 18),
+			Sidebar = Color3.fromRGB(12, 16, 28),
+			Surface = Color3.fromRGB(14, 19, 34),
+			Element = Color3.fromRGB(24, 32, 54),
+			ElementHover = Color3.fromRGB(34, 48, 82),
+			Stroke = Color3.fromRGB(90, 140, 220),
 			Text = Color3.new(0.97254902124404907, 0.97647058963775635, 0.98823529481887817),
-			SubText = Color3.new(0.80392158031463623, 0.82352942228317261, 0.87058824300765991),
-			Off = Color3.new(0.27058824896812439, 0.30196079611778259, 0.35686275362968445),
+			SubText = Color3.fromRGB(170, 195, 235),
+			Off = Color3.fromRGB(45, 54, 78),
 			Success = Color3.new(0.26666668057441711, 0.7764706015586853, 0.51764708757400513),
 			Warn = Color3.new(0.93333333730697632, 0.7137255072593689, 0.29019609093666077),
 			Error = Color3.new(0.92156863212585449, 0.34117648005485535, 0.38823530077934265),
@@ -61,8 +61,8 @@ local tbl = {
 					Color3.new(0.87843137979507446, 0.26666668057441711, 0.48627451062202454),
 				},
 				Ice = {
-					Color3.new(0.37647059559822083, 0.69803923368453979, 0.93333333730697632),
-					Color3.new(0.60392159223556519, 0.51764708757400513, 0.92549020051956177),
+					Color3.fromRGB(0, 140, 255),
+					Color3.fromRGB(150, 220, 255),
 				},
 			},
 			ThemeNames = { "Violet", "Rose", "Emerald", "Sunset", "Ice" },
@@ -197,6 +197,84 @@ local tbl = {
 				PaddingRight = UDim.new(0, arg4),
 				PaddingBottom = UDim.new(0, arg5),
 				Parent = arg,
+			})
+		end
+
+		-- Vien den / trang / xanh chay lien tuc
+		tbl.VienChay = function(stroke, thickness)
+			stroke.Color = Color3.new(1, 1, 1)
+			stroke.Thickness = thickness
+			local black, white, blue = Color3.new(0, 0, 0), Color3.new(1, 1, 1), Color3.fromRGB(0, 120, 255)
+			local gradient = fn3("UIGradient", {
+				Color = ColorSequence.new({
+					ColorSequenceKeypoint.new(0, black),
+					ColorSequenceKeypoint.new(0.17, white),
+					ColorSequenceKeypoint.new(0.34, blue),
+					ColorSequenceKeypoint.new(0.5, black),
+					ColorSequenceKeypoint.new(0.67, white),
+					ColorSequenceKeypoint.new(0.84, blue),
+					ColorSequenceKeypoint.new(1, black),
+				}),
+				Parent = stroke,
+			})
+			TweenService:Create(gradient, TweenInfo.new(2.5, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1), { Rotation = 360 }):Play()
+		end
+
+		-- Lop kinh + vet bong loang quet ngang
+		tbl.BongKinh = function(parent, radius)
+			local function layer(name, zindex, keys)
+				local frame = fn3("Frame", {
+					Name = name,
+					Size = UDim2.new(1, 0, 1, 0),
+					BackgroundColor3 = Color3.new(1, 1, 1),
+					BorderSizePixel = 0,
+					ZIndex = zindex,
+					Parent = parent,
+				})
+				fn4(frame, radius)
+				return fn3("UIGradient", { Transparency = NumberSequence.new(keys), Parent = frame })
+			end
+
+			layer("Glass", 40, {
+				NumberSequenceKeypoint.new(0, 0.86),
+				NumberSequenceKeypoint.new(0.35, 0.97),
+				NumberSequenceKeypoint.new(0.36, 1),
+				NumberSequenceKeypoint.new(1, 0.96),
+			}).Rotation = 90
+
+			local shine = layer("Shine", 41, {
+				NumberSequenceKeypoint.new(0, 1),
+				NumberSequenceKeypoint.new(0.4, 1),
+				NumberSequenceKeypoint.new(0.5, 0.84),
+				NumberSequenceKeypoint.new(0.6, 1),
+				NumberSequenceKeypoint.new(1, 1),
+			})
+			shine.Rotation = 20
+			shine.Offset = Vector2.new(-1, 0)
+			TweenService:Create(shine, TweenInfo.new(1.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, false, 1.8), { Offset = Vector2.new(1, 0) }):Play()
+		end
+
+		-- Logo chu D
+		tbl.LogoD = function(parent, textSize)
+			local label = fn3("TextLabel", {
+				Name = "LogoD",
+				Size = UDim2.new(1, 0, 1, 0),
+				BackgroundColor3 = Color3.fromRGB(5, 8, 16),
+				BorderSizePixel = 0,
+				Font = Enum.Font.GothamBlack,
+				Text = "D",
+				TextSize = textSize,
+				TextColor3 = Color3.new(1, 1, 1),
+				ZIndex = parent.ZIndex,
+				Parent = parent,
+			})
+			fn4(label, 999)
+			fn3("UIStroke", {
+				Color = Color3.fromRGB(0, 160, 255),
+				Thickness = 1,
+				Transparency = 0.2,
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual,
+				Parent = label,
 			})
 		end
 
@@ -378,7 +456,7 @@ local tbl = {
 				accent = tbl5.Accent or violet[1]
 				accent2 = tbl5.Accent2 or violet[2]
 				toggleKey = tbl5.ToggleKey or Enum.KeyCode.RightShift
-				transparency = tbl5.Transparency or 0.1
+				transparency = tbl5.Transparency or 0.18
 				flag = tbl5.AutoOpen ~= false
 				local flag2 = not isMobile
 
@@ -517,6 +595,8 @@ local tbl = {
 
 				fn4(Frame, 12)
 				v = fn5(Frame, tbl.Stroke, 0.15, 1)
+				tbl.VienChay(v, 2.5)
+				tbl.BongKinh(Frame, 12)
 				local tbl9 = { Name = "Body", AnchorPoint = Vector2.new(0.5, 0.5) }
 
 				tbl9.Position = UDim2.new(0.5, 0, 0.5, 0)
@@ -1004,15 +1084,7 @@ local tbl = {
 			fn16(Frame4, "BackgroundColor3")
 			fn4(Frame4, 999)
 
-			fn4(
-				fn3("ImageLabel", {
-					Size = UDim2.new(1, 0, 1, 0),
-					BackgroundTransparency = 1,
-					Image = "rbxassetid://109312391453397",
-					Parent = Frame4,
-				}),
-				999
-			)
+			tbl.LogoD(Frame4, 17)
 
 			local v5, v6, v7, v8, v9, ScrollingFrame, Frame5, v10
 
@@ -1039,7 +1111,7 @@ local tbl = {
 					Size = UDim2.new(0, 0, 0, 20),
 					AutomaticSize = Enum.AutomaticSize.X,
 					Text = name,
-					Font = tbl.FontBold,
+					Font = Enum.Font.GothamBlack,
 					TextSize = 15,
 					TextColor3 = tbl.Text,
 					LayoutOrder = 1,
@@ -1668,15 +1740,8 @@ local tbl = {
 				fn4(TextButton, 999)
 				local v17 = fn5(TextButton, Color3.new(1, 1, 1), 0, 1.5)
 
-				fn4(
-					fn3("ImageLabel", {
-						Size = UDim2.new(1, 0, 1, 0),
-						BackgroundTransparency = 1,
-						Image = "rbxassetid://109312391453397",
-						Parent = TextButton,
-					}),
-					999
-				)
+				tbl.VienChay(v17, 2.5)
+				tbl.LogoD(TextButton, 24)
 
 				if not isMobile then
 					TextButton.MouseEnter:Connect(function()
@@ -46110,7 +46175,7 @@ setreadonly(gg, true)
 			end
 
 			Window = lua:CreateWindow({
-				Name = "Kasumi Hub",
+				Name = "Vua Roblox",
 				Subtitle = "Blox Fruits",
 				Theme = "Ice",
 				ToggleKey = Enum.KeyCode.LeftControl,
@@ -46203,20 +46268,7 @@ setreadonly(gg, true)
 			end
 
 			t1113.v51.TweenSpeed = t1113.v52
-			local v37 = Window:AddTab({ Name = "Discord", Icon = "ⓘ" })
-
-			v37:AddParagraph({
-				Title = "Kasumi | Community",
-				Text = "Join our discord community to receive information about the next update",
-			})
-
-			v37:Button({
-				Name = "Copy Link Discord",
-				Callback = function()
-					setclipboard("https://discord.gg/kasumi")
-					Window:Notify({ Title = "Thành Công", Text = fn9("Đã chép link Discord!"), Duration = 3 })
-				end,
-			})
+			local v37 = Window:AddTab({ Name = "Status", Icon = "ⓘ" })
 
 			v37:Section("Checking Farm")
 			t1113.v54 = v37:AddParagraph({ Title = "Checking Farm", Text = "Đang kiểm tra..." })
